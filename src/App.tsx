@@ -16,6 +16,7 @@ import Dashboard from "./pages/Dashboard";
 import ListBook from "./pages/ListBook";
 import Requests from "./pages/Requests";
 import Messages from "./pages/Messages";
+import Presentation from "./pages/Presentation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ const App = () => (
               <Route path="/list-book" element={<ListBook />} />
               <Route path="/requests" element={<Requests />} />
               <Route path="/messages" element={<Messages />} />
+              <Route path="/presentation" element={<Presentation />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Layout>
