@@ -1,0 +1,1 @@
+- Keep application query types in `src/integrations/supabase/appDatabase.ts` and use `typedClient.ts` for typed app queries; leave database-generated `types.ts` untouched.
