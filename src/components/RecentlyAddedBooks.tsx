@@ -6,6 +6,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { sampleListings } from '@/data/books';
 
 interface ListedBook {
   id: string;
@@ -16,6 +17,8 @@ interface ListedBook {
   condition: string;
   price_per_day: number;
   created_at: string;
+  pickup_location?: string | null;
+  is_sample?: boolean;
 }
 
 const RecentlyAddedBooks = () => {
@@ -58,7 +61,13 @@ const RecentlyAddedBooks = () => {
     );
   }
 
-  if (!books || books.length === 0) {
+  // Keep the landing page useful while still showing real member listings first.
+  const visibleBooks = [
+    ...(books ?? []).map((book) => ({ ...book, is_sample: false })),
+    ...sampleListings.slice(0, books?.length ? 4 : 8),
+  ].slice(0, books?.length ? 12 : 8);
+
+  if (visibleBooks.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground mb-4">No books available yet.</p>
@@ -71,7 +80,7 @@ const RecentlyAddedBooks = () => {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {books.map((book) => (
+      {visibleBooks.map((book) => (
         <Card key={book.id} className="h-full flex flex-col">
           <div className="aspect-[3/4] relative overflow-hidden rounded-t-lg">
             {book.cover_url ? (
@@ -96,10 +105,15 @@ const RecentlyAddedBooks = () => {
                 {book.genre && (
                   <Badge variant="secondary" className="text-xs">{book.genre}</Badge>
                 )}
+                {book.is_sample && <Badge variant="outline" className="text-xs">Sample</Badge>}
                 <Badge className={`text-xs ${getConditionColor(book.condition)}`}>
                   {book.condition}
                 </Badge>
               </div>
+
+              {book.pickup_location && (
+                <p className="text-xs text-muted-foreground line-clamp-1">{book.pickup_location}</p>
+              )}
 
               <div className="flex items-center justify-between">
                 <span className="text-lg font-bold text-primary">₹{book.price_per_day}</span>

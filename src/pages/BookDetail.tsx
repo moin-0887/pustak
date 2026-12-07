@@ -11,22 +11,26 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, User, MapPin, Calendar, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useState } from 'react';
+import { sampleListings } from '@/data/books';
 
 interface ListedBook {
   id: string;
   title: string;
   author: string;
   genre: string;
-  description: string;
-  cover_url: string;
-  isbn: string;
+  description: string | null;
+  cover_url: string | null;
+  isbn: string | null;
   condition: string;
-  publication_year: number;
+  publication_year: number | null;
   price_per_day: number;
-  max_rental_duration: number;
+  max_rental_duration: number | null;
   is_available: boolean;
-  user_id: string;
+  user_id?: string | null;
   created_at: string;
+  pickup_location?: string | null;
+  owner_name?: string | null;
+  is_sample?: boolean;
 }
 
 const BookDetailPage = () => {
@@ -44,6 +48,11 @@ const BookDetailPage = () => {
   const { data: book, isLoading } = useQuery({
     queryKey: ['listedBook', id],
     queryFn: async () => {
+      if (id?.startsWith('sample-')) {
+        const sample = sampleListings.find((book) => book.id === id);
+        if (!sample) throw new Error('Sample book not found');
+        return sample;
+      }
       if (!id) throw new Error('Book ID is required');
       const { data, error } = await supabase
         .from('listed_books')
@@ -260,13 +269,20 @@ const BookDetailPage = () => {
           <div className="flex items-center text-sm text-muted-foreground space-x-4">
             <div className="flex items-center">
               <User className="mr-2 h-4 w-4" />
-              <span>Listed by book owner</span>
+                <span>Listed by {book.owner_name || 'a community member'}</span>
             </div>
             <div className="flex items-center">
               <Calendar className="mr-2 h-4 w-4" />
               <span>Listed on {new Date(book.created_at).toLocaleDateString()}</span>
             </div>
           </div>
+
+            {book.pickup_location && (
+              <div className="flex items-center text-sm text-muted-foreground">
+                <MapPin className="mr-2 h-4 w-4" />
+                <span>Pickup: {book.pickup_location}</span>
+              </div>
+            )}
 
           {book.isbn && (
             <div>
@@ -275,7 +291,15 @@ const BookDetailPage = () => {
             </div>
           )}
 
-          {!isOwnBook && book.is_available && (
+          {book.is_sample && (
+            <div role="note" className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+              <p className="text-sm text-muted-foreground">
+                Sample listing for preview only. Rental requests are available for real member listings.
+              </p>
+            </div>
+          )}
+
+          {!isOwnBook && book.is_available && !book.is_sample && (
             <div className="space-y-4">
               {!showRequestForm ? (
                 <Button size="lg" onClick={handleRequestRental} className="w-full sm:w-auto">

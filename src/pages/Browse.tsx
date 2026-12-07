@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, User, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { sampleListings } from '@/data/books';
 
 interface ListedBook {
   id: string;
@@ -17,13 +18,15 @@ interface ListedBook {
   genre: string;
   description: string;
   cover_url: string;
-  isbn: string;
+  isbn: string | null;
   condition: string;
-  publication_year: number;
+  publication_year: number | null;
   price_per_day: number;
-  max_rental_duration: number;
+  max_rental_duration: number | null;
   is_available: boolean;
   created_at: string;
+  pickup_location?: string | null;
+  is_sample?: boolean;
 }
 
 const BrowsePage = () => {
@@ -45,7 +48,13 @@ const BrowsePage = () => {
     },
   });
 
-  const filteredBooks = books?.filter(book => {
+  // Sample catalog entries supplement real listings and are labeled as previews.
+  const displayBooks = [
+    ...(books ?? []).map((book) => ({ ...book, is_sample: false })),
+    ...sampleListings,
+  ];
+
+  const filteredBooks = displayBooks.filter(book => {
     const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          book.description?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -54,7 +63,7 @@ const BrowsePage = () => {
     return matchesSearch && matchesGenre && matchesCondition;
   }) || [];
 
-  const genres = Array.from(new Set(books?.map(book => book.genre).filter(Boolean))) || [];
+  const genres = Array.from(new Set(displayBooks.map(book => book.genre).filter(Boolean)));
   const conditions = ['excellent', 'good', 'fair', 'poor'];
 
   const getConditionColor = (condition: string) => {
@@ -81,6 +90,10 @@ const BrowsePage = () => {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2">Browse Available Books</h1>
         <p className="text-muted-foreground mb-6">Discover books available for rent from our community</p>
+
+        <div role="note" className="mb-6 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
+          Sample listings are previews only and cannot receive rental requests.
+        </div>
         
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="relative flex-1">
@@ -153,10 +166,15 @@ const BrowsePage = () => {
                     {book.genre && (
                       <Badge variant="secondary" className="text-xs">{book.genre}</Badge>
                     )}
+                    {book.is_sample && <Badge variant="outline" className="text-xs">Sample</Badge>}
                     <Badge className={`text-xs ${getConditionColor(book.condition)}`}>
                       {book.condition}
                     </Badge>
                   </div>
+
+                  {book.pickup_location && (
+                    <p className="text-xs text-muted-foreground line-clamp-1">{book.pickup_location}</p>
+                  )}
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
