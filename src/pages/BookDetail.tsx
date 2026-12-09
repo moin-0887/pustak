@@ -12,6 +12,7 @@ import { ArrowLeft, User, MapPin, Calendar, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useState } from 'react';
 import { sampleListings } from '@/data/books';
+import type { SampleListing } from '@/data/books';
 
 interface ListedBook {
   id: string;
