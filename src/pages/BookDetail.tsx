@@ -33,6 +33,10 @@ interface ListedBook {
   is_sample?: boolean;
 }
 
+// Sample catalog entries have no account owner; live listings carry user_id.
+const getBookOwnerId = (book: ListedBook | SampleListing): string | null =>
+  'user_id' in book ? book.user_id ?? null : null;
+
 const BookDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -72,6 +76,11 @@ const BookDetailPage = () => {
         throw new Error('Missing required information');
       }
 
+      const ownerId = getBookOwnerId(book);
+      if (!ownerId) {
+        throw new Error('This book listing does not have an owner account.');
+      }
+
       // Calculate total cost
       const start = new Date(startDate);
       const end = new Date(endDate);
@@ -83,7 +92,7 @@ const BookDetailPage = () => {
         .insert({
           requester_id: user.id,
           book_id: book.id,
-          owner_id: book.user_id,
+          owner_id: ownerId,
           requested_start_date: startDate,
           requested_end_date: endDate,
           message: message || null,
@@ -202,7 +211,7 @@ const BookDetailPage = () => {
     );
   }
 
-  const isOwnBook = user?.id === book.user_id;
+  const isOwnBook = Boolean(user && getBookOwnerId(book) === user.id);
 
   return (
     <div className="max-w-6xl mx-auto">
